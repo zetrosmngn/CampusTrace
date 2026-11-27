@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusTrace — University Lost &amp; Found</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Firebase Authentication & Firestore -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="nav-left">
+        <a href="#" class="brand" onclick="closeAllViews()">
+          <div class="brand-icon">
+            <i data-lucide="package-search"></i>
+          </div>
+          <span class="brand-text">Campus<span class="text-teal">Trace</span></span>
+        </a>
+        <a href="#community-board" class="nav-link">Browse reports</a>
+      </div>
+
+      <div class="nav-right" id="navAuthArea">
+        <!-- Diisi otomatis oleh JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="eyebrow">
+          <span class="line"></span> UNIVERSITY COMMUNITY &bull; LOST &amp; FOUND
+        </div>
+        <h1 class="hero-title">
+          Temukan kembali<br />
+          <span class="serif-accent">yang berarti.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Satu ruang aman untuk melaporkan barang hilang, mengunggah temuan, dan saling membantu di dalam kampus.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="openReportModal()">
+            <i data-lucide="plus"></i> Buat laporan
+          </button>
+          <a href="#community-board" class="btn btn-outline">
+            Lihat laporan <i data-lucide="arrow-up-right"></i>
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-number" id="statTotal">0</span>
+            <span class="stat-label">Total laporan</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="statActive">0</span>
+            <span class="stat-label">Masih dicari</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="statReturned">0</span>
+            <span class="stat-label">Sudah kembali</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-image-card">
+          <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80" alt="Mahasiswa di kampus" />
+          <div class="floating-badge">
+            <div class="shield-icon"><i data-lucide="shield-check"></i></div>
+            <div>
+              <strong>Hanya untuk komunitas kampus</strong>
+              <span>Data pelapor tetap terlindungi</span>
+            </div>
+          </div>
+        </div>
+        <div class="matching-note">
+          <i data-lucide="sparkles"></i> Matching pintar membantu laporan bertemu lebih cepat
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY BOARD SECTION -->
+  <main id="community-board" class="board-section">
+    <div class="container">
+      <div class="board-header">
+        <div>
+          <span class="section-eyebrow">COMMUNITY BOARD</span>
+          <h2 class="section-title">Laporan terbaru <span class="text-teal">di kampus</span></h2>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar (Tanpa Filter Lokasi) -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="searchInput" placeholder="Cari nama barang, lokasi, atau kata kunci..." />
+        </div>
+
+        <div class="select-wrapper">
+          <select id="statusFilter">
+            <option value="all">Semua laporan</option>
+            <option value="LOST">Hilang</option>
+            <option value="FOUND">Ditemukan</option>
+          </select>
+          <i data-lucide="chevron-down" class="select-chevron"></i>
+        </div>
+
+        <div class="select-wrapper">
+          <select id="categoryFilter">
+            <option value="All">All</option>
+            <option value="Electronics">Electronics</option>
+            <option value="IDs & Wallets">IDs &amp; Wallets</option>
+            <option value="Books">Books</option>
+            <option value="Keys">Keys</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Others">Others</option>
+          </select>
+          <i data-lucide="chevron-down" class="select-chevron"></i>
+        </div>
+      </div>
+
+      <!-- Grid Daftar Laporan -->
+      <div class="reports-grid" id="reportsGrid">
+        <!-- Di-render oleh JS -->
+      </div>
+
+      <div class="board-footer">
+        <div class="live-indicator">
+          <span class="dot"></span> Board diperbarui secara berkala
+        </div>
+        <button class="text-link-btn" onclick="resetFilters()">
+          Reset filter &amp; tampilkan semua <i data-lucide="arrow-up-right"></i>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- CALLOUT BANNER -->
+  <section class="callout-section">
+    <div class="container callout-grid">
+      <div>
+        <span class="section-eyebrow">BUILT FOR CAMPUS</span>
+        <h2 class="callout-title">
+          Barang yang hilang<br />
+          <span class="serif-accent text-teal">punya peluang untuk pulang.</span>
+        </h2>
+      </div>
+      <p class="callout-desc">
+        Bagikan detail yang tepat. Biarkan komunitas membantu. Kami akan memberi tahu saat ada laporan temuan yang tampak cocok.
+      </p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="brand">
+        <div class="brand-icon small">
+          <i data-lucide="package-search"></i>
+        </div>
+        <span class="brand-text">Campus<span class="text-teal">Trace</span></span>
+      </div>
+      <p>&copy; 2026 CampusTrace — University Lost &amp; Found Community.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: BUAT / EDIT LAPORAN -->
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal-card report-modal-card">
+      <button class="modal-close" onclick="closeReportModal()" aria-label="Tutup">
+        <i data-lucide="x"></i>
+      </button>
+
+      <span class="section-eyebrow">COMMUNITY REPORT</span>
+      <h2 class="modal-title" id="reportModalTitle">Buat laporan baru</h2>
+      <p class="modal-subtitle">Detail kecil bisa membantu barangmu pulang.</p>
+
+      <div class="auth-banner" id="modalAuthBanner">
+        <div class="auth-banner-left">
+          <i data-lucide="shield-check"></i>
+          <span>Login agar laporan terhubung ke profilmu &amp; bisa dikelola.</span>
+        </div>
+        <button type="button" class="auth-banner-link" onclick="closeReportModal(); openAuthModal();">Login</button>
+      </div>
+
+      <form id="reportForm">
+        <input type="hidden" id="editReportId" value="" />
+
+        <div class="type-toggle-group">
+          <button type="button" class="type-btn active-lost" id="btnTypeLost" onclick="setReportType('LOST')">
+            Saya kehilangan
+          </button>
+          <button type="button" class="type-btn" id="btnTypeFound" onclick="setReportType('FOUND')">
+            Saya menemukan
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="itemName">Nama barang</label>
+            <input type="text" id="itemName" placeholder="Contoh: AirPods putih" required />
+          </div>
+
+          <div class="form-group">
+            <label for="itemCategory">Kategori</label>
+            <div class="select-wrapper full">
+              <select id="itemCategory" required>
+                <option value="Electronics">Electronics</option>
+                <option value="IDs & Wallets">IDs &amp; Wallets</option>
+                <option value="Books">Books</option>
+                <option value="Keys">Keys</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Others">Others</option>
+              </select>
+              <i data-lucide="chevron-down" class="select-chevron"></i>
+            </div>
+          </div>
+
+          <!-- LOKASI MANUAL -->
+          <div class="form-group">
+            <label for="itemLocation">Lokasi terakhir / ditemukan</label>
+            <input type="text" id="itemLocation" placeholder="Tulis lokasi sendiri..." required />
+          </div>
+
+          <div class="form-group">
+            <label for="itemDate">Tanggal</label>
+            <input type="date" id="itemDate" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="itemDesc">Deskripsi</label>
+          <textarea id="itemDesc" rows="3" placeholder="Warna, ciri khusus, kontak yang bisa dihubungi, atau detail yang membantu..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="file-upload-box" for="itemImage">
+            <input type="file" id="itemImage" accept="image/*" hidden />
+            <i data-lucide="camera"></i>
+            <span id="fileNameLabel">Tambah foto barang (opsional)</span>
+          </label>
+          <div id="imagePreviewContainer" class="image-preview-wrap hidden">
+            <img id="imagePreview" src="" alt="Preview barang" />
+            <button type="button" class="remove-img-btn" onclick="clearImageUpload()">Hapus foto</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="submitReportBtn">
+          <span>Publikasikan laporan</span> <i data-lucide="arrow-up-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DETAIL LAPORAN -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-card detail-modal-card">
+      <button class="modal-close" onclick="closeDetailModal()" aria-label="Tutup">
+        <i data-lucide="x"></i>
+      </button>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: MANAGE LAPORAN SAYA (PROFIL) -->
+  <div class="modal-overlay" id="myReportsModal">
+    <div class="modal-card my-reports-modal-card">
+      <button class="modal-close" onclick="closeMyReportsModal()" aria-label="Tutup">
+        <i data-lucide="x"></i>
+      </button>
+
+      <div class="profile-header-box" id="profileHeaderBox"></div>
+
+      <div class="my-reports-toolbar">
+        <div>
+          <span class="section-eyebrow">DASHBOARD PENGGUNA</span>
+          <h3 class="my-reports-heading">Kelola Laporan Saya</h3>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="closeMyReportsModal(); openReportModal();">
+          <i data-lucide="plus"></i> Laporan baru
+        </button>
+      </div>
+
+      <div class="my-reports-list" id="myReportsList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SPLIT SCREEN AUTH / SIGN IN -->
+  <div class="auth-fullscreen-overlay" id="authModal">
+    <div class="auth-split-container">
+      <div class="auth-left-pane">
+        <div class="auth-brand">
+          <div class="brand-icon">
+            <i data-lucide="package-search"></i>
+          </div>
+          <span class="brand-text text-white">Campus<span class="text-teal-light">Trace</span></span>
+        </div>
+
+        <div class="auth-left-bottom">
+          <span class="auth-tag">UNIVERSITY LOST &amp; FOUND</span>
+          <h2 class="auth-hero-text">
+            Small acts.<br />
+            <span class="serif-accent text-gold">Big returns.</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="auth-right-pane">
+        <button class="auth-close-btn" onclick="closeAuthModal()" title="Kembali ke beranda">
+          <i data-lucide="x"></i>
+        </button>
+
+        <div class="auth-box" id="authBox">
+          <!-- Di-render otomatis oleh JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
